@@ -1,0 +1,19 @@
+# Виртуальное окружение
+venv/
+.venv/
+env/
+
+# Кэш Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Настройки IDE и системы
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Переменные окружения и логи
+.env
+*.log

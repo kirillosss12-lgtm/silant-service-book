@@ -1,0 +1,61 @@
+{% extends 'service_book/base.html' %}
+{% block title %}Машина № {{ machine.machine_serial_number }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h2>Машина: Зав. № {{ machine.machine_serial_number }}</h2>
+        <div>
+            {% if can_edit %}
+                <a href="{% url 'machine_edit' machine.pk %}" class="btn btn-blue">Редактировать</a>
+            {% endif %}
+            <a href="/?tab=machines" class="btn btn-outline">← Назад к списку</a>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-item">
+            <div class="detail-label">Модель техники</div>
+            <div class="detail-value">{{ machine.technic_model.name }}</div>
+            <div class="detail-desc">{{ machine.technic_model.description|default:"Описание отсутствует" }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Модель двигателя (Зав. № {{ machine.engine_serial_number }})</div>
+            <div class="detail-value">{{ machine.engine_model.name }}</div>
+            <div class="detail-desc">{{ machine.engine_model.description|default:"Описание отсутствует" }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Модель трансмиссии (Зав. № {{ machine.transmission_serial_number }})</div>
+            <div class="detail-value">{{ machine.transmission_model.name }}</div>
+            <div class="detail-desc">{{ machine.transmission_model.description|default:"Описание отсутствует" }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Модель ведущего моста (Зав. № {{ machine.drive_axle_serial_number }})</div>
+            <div class="detail-value">{{ machine.drive_axle_model.name }}</div>
+            <div class="detail-desc">{{ machine.drive_axle_model.description|default:"Описание отсутствует" }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Модель управляемого моста (Зав. № {{ machine.steerable_axle_serial_number }})</div>
+            <div class="detail-value">{{ machine.steerable_axle_model.name }}</div>
+            <div class="detail-desc">{{ machine.steerable_axle_model.description|default:"Описание отсутствует" }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Договор поставки и дата отгрузки</div>
+            <div class="detail-value">{{ machine.supply_contract }} | {{ machine.shipping_date }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Грузополучатель и адрес эксплуатации</div>
+            <div class="detail-value">{{ machine.consignee }}</div>
+            <div class="detail-desc">{{ machine.delivery_address }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Комплектация (доп. опции)</div>
+            <div class="detail-desc">{{ machine.equipment|default:"Стандартная" }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Клиент / Сервисная компания</div>
+            <div class="detail-value">{{ machine.client }} / {{ machine.service_company }}</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'service_book/base.html' %}
+{% block title %}ТО машины № {{ item.machine.machine_serial_number }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h2>ТО: {{ item.machine }}</h2>
+        <div>
+            {% if can_edit %}
+                <a href="{% url 'maintenance_edit' item.pk %}" class="btn btn-blue">Редактировать</a>
+            {% endif %}
+            <a href="/?tab=maintenances" class="btn btn-outline">← Назад к списку ТО</a>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-item">
+            <div class="detail-label">Вид ТО</div>
+            <div class="detail-value">{{ item.maintenance_type.name }}</div>
+            <div class="detail-desc">{{ item.maintenance_type.description|default:"Описание отсутствует" }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Организация, проводившая ТО</div>
+            <div class="detail-value">{{ item.maintenance_organization.name }}</div>
+            <div class="detail-desc">{{ item.maintenance_organization.description|default:"Описание отсутствует" }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Дата проведения ТО и наработка</div>
+            <div class="detail-value">{{ item.maintenance_date }} — {{ item.operating_time }} м/час</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Заказ-наряд</div>
+            <div class="detail-value">№ {{ item.work_order_number }} от {{ item.work_order_date }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Сервисная компания</div>
+            <div class="detail-value">{{ item.service_company }}</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

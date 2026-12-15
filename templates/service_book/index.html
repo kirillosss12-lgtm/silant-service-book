@@ -1,0 +1,242 @@
+{% extends 'service_book/base.html' %}
+
+{% block content %}
+{% if is_guest %}
+    <div class="card">
+        <h2>Проверьте комплектацию и технические характеристики техники Силант</h2>
+        <form method="get" style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+            <input type="text" name="serial" value="{{ serial }}" placeholder="Введите заводской номер машины" style="max-width: 340px;" required>
+            <button type="submit" class="btn">Поиск</button>
+        </form>
+
+        {% if serial %}
+            <h3>Информация о комплектации и технических характеристиках Вашей техники</h3>
+            {% if machine %}
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Зав. № машины</th>
+                                <th>Модель техники</th>
+                                <th>Модель двигателя</th>
+                                <th>Зав. № двигателя</th>
+                                <th>Модель трансмиссии</th>
+                                <th>Зав. № трансмиссии</th>
+                                <th>Модель ведущего моста</th>
+                                <th>Зав. № ведущего моста</th>
+                                <th>Модель управляемого моста</th>
+                                <th>Зав. № управляемого моста</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>{{ machine.machine_serial_number }}</strong></td>
+                                <td>{{ machine.technic_model }}</td>
+                                <td>{{ machine.engine_model }}</td>
+                                <td>{{ machine.engine_serial_number }}</td>
+                                <td>{{ machine.transmission_model }}</td>
+                                <td>{{ machine.transmission_serial_number }}</td>
+                                <td>{{ machine.drive_axle_model }}</td>
+                                <td>{{ machine.drive_axle_serial_number }}</td>
+                                <td>{{ machine.steerable_axle_model }}</td>
+                                <td>{{ machine.steerable_axle_serial_number }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            {% elif not_found %}
+                <p style="color: var(--silant-red); font-weight: 700;">
+                    Данных о машине с заводским номером «{{ serial }}» нет в системе.
+                </p>
+            {% endif %}
+        {% endif %}
+    </div>
+
+{% else %}
+    <div class="card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;">
+            <div>
+                <span style="font-size: 0.9rem; color: #555;">Вы вошли как:</span>
+                <h3>{{ role_display }}</h3>
+            </div>
+            {% if user.is_superuser or role == 'MANAGER' %}
+                <a href="/admin/" class="btn btn-blue">Управление справочниками (Админка)</a>
+            {% endif %}
+        </div>
+
+        <div class="tabs">
+            <a href="?tab=machines" class="tab-btn {% if active_tab == 'machines' %}active{% endif %}">Общая инфо (Машины)</a>
+            <a href="?tab=maintenances" class="tab-btn {% if active_tab == 'maintenances' %}active{% endif %}">ТО (Техническое обслуживание)</a>
+            <a href="?tab=complaints" class="tab-btn {% if active_tab == 'complaints' %}active{% endif %}">Рекламации</a>
+        </div>
+
+        {% if active_tab == 'machines' %}
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
+                <p>Информация о комплектации и технических характеристиках Вашей техники (кликните по строке для просмотра описаний).</p>
+                {% if can_add_machine %}
+                    <a href="{% url 'machine_add' %}" class="btn">+ Добавить машину</a>
+                {% endif %}
+            </div>
+
+            <form method="get" class="filter-form">
+                <input type="hidden" name="tab" value="machines">
+                {{ machine_filter.form.as_p }}
+                <div>
+                    <button type="submit" class="btn btn-blue">Фильтровать</button>
+                    <a href="?tab=machines" class="btn btn-outline">Сбросить</a>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th><a href="?tab=machines&m_sort=machine_serial_number">Зав. № машины</a></th>
+                            <th><a href="?tab=machines&m_sort=technic_model">Модель техники</a></th>
+                            <th><a href="?tab=machines&m_sort=engine_model">Модель двигателя</a></th>
+                            <th>Зав. № двигателя</th>
+                            <th>Модель трансмиссии</th>
+                            <th>Зав. № трансмиссии</th>
+                            <th>Модель вед. моста</th>
+                            <th>Зав. № вед. моста</th>
+                            <th>Модель упр. моста</th>
+                            <th>Зав. № упр. моста</th>
+                            <th><a href="?tab=machines&m_sort=-shipping_date">Дата отгрузки</a></th>
+                            <th>Грузополучатель</th>
+                            <th>Адрес поставки</th>
+                            <th>Клиент</th>
+                            <th>Сервисная компания</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in machine_filter.qs %}
+                        <tr class="clickable-row" onclick="window.location='{% url 'machine_detail' m.pk %}'">
+                            <td><strong>{{ m.machine_serial_number }}</strong></td>
+                            <td>{{ m.technic_model }}</td>
+                            <td>{{ m.engine_model }}</td>
+                            <td>{{ m.engine_serial_number }}</td>
+                            <td>{{ m.transmission_model }}</td>
+                            <td>{{ m.transmission_serial_number }}</td>
+                            <td>{{ m.drive_axle_model }}</td>
+                            <td>{{ m.drive_axle_serial_number }}</td>
+                            <td>{{ m.steerable_axle_model }}</td>
+                            <td>{{ m.steerable_axle_serial_number }}</td>
+                            <td>{{ m.shipping_date }}</td>
+                            <td>{{ m.consignee }}</td>
+                            <td>{{ m.delivery_address }}</td>
+                            <td>{{ m.client }}</td>
+                            <td>{{ m.service_company }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="15">Машины не найдены.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% elif active_tab == 'maintenances' %}
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
+                <p>Информация о проведённых ТО Вашей техники (кликните по строке для деталей).</p>
+                {% if can_add_maintenance %}
+                    <a href="{% url 'maintenance_add' %}" class="btn">+ Добавить ТО</a>
+                {% endif %}
+            </div>
+
+            <form method="get" class="filter-form">
+                <input type="hidden" name="tab" value="maintenances">
+                {{ maintenance_filter.form.as_p }}
+                <div>
+                    <button type="submit" class="btn btn-blue">Фильтровать</button>
+                    <a href="?tab=maintenances" class="btn btn-outline">Сбросить</a>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th><a href="?tab=maintenances&t_sort=machine">Зав. № машины</a></th>
+                            <th><a href="?tab=maintenances&t_sort=maintenance_type">Вид ТО</a></th>
+                            <th><a href="?tab=maintenances&t_sort=-maintenance_date">Дата проведения ТО</a></th>
+                            <th><a href="?tab=maintenances&t_sort=-operating_time">Наработка, м/час</a></th>
+                            <th>№ заказ-наряда</th>
+                            <th>Дата заказ-наряда</th>
+                            <th>Организация, проводившая ТО</th>
+                            <th>Сервисная компания</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in maintenance_filter.qs %}
+                        <tr class="clickable-row" onclick="window.location='{% url 'maintenance_detail' t.pk %}'">
+                            <td><strong>{{ t.machine.machine_serial_number }}</strong></td>
+                            <td>{{ t.maintenance_type }}</td>
+                            <td>{{ t.maintenance_date }}</td>
+                            <td>{{ t.operating_time }}</td>
+                            <td>{{ t.work_order_number }}</td>
+                            <td>{{ t.work_order_date }}</td>
+                            <td>{{ t.maintenance_organization }}</td>
+                            <td>{{ t.service_company }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="8">Записи о ТО не найдены.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% elif active_tab == 'complaints' %}
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
+                <p>Информация о заявленных рекламациях и сроках их устранения (кликните по строке для деталей).</p>
+                {% if can_add_complaint %}
+                    <a href="{% url 'complaint_add' %}" class="btn">+ Добавить рекламацию</a>
+                {% endif %}
+            </div>
+
+            <form method="get" class="filter-form">
+                <input type="hidden" name="tab" value="complaints">
+                {{ complaint_filter.form.as_p }}
+                <div>
+                    <button type="submit" class="btn btn-blue">Фильтровать</button>
+                    <a href="?tab=complaints" class="btn btn-outline">Сбросить</a>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Зав. № машины</th>
+                            <th><a href="?tab=complaints&c_sort=-failure_date">Дата отказа</a></th>
+                            <th><a href="?tab=complaints&c_sort=-operating_time">Наработка, м/час</a></th>
+                            <th><a href="?tab=complaints&c_sort=failure_node">Узел отказа</a></th>
+                            <th>Описание отказа</th>
+                            <th><a href="?tab=complaints&c_sort=recovery_method">Способ восстановления</a></th>
+                            <th>Используемые запчасти</th>
+                            <th>Дата восстановления</th>
+                            <th><a href="?tab=complaints&c_sort=-downtime">Время простоя (дн.)</a></th>
+                            <th>Сервисная компания</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in complaint_filter.qs %}
+                        <tr class="clickable-row" onclick="window.location='{% url 'complaint_detail' c.pk %}'">
+                            <td><strong>{{ c.machine.machine_serial_number }}</strong></td>
+                            <td>{{ c.failure_date }}</td>
+                            <td>{{ c.operating_time }}</td>
+                            <td>{{ c.failure_node }}</td>
+                            <td>{{ c.failure_description }}</td>
+                            <td>{{ c.recovery_method }}</td>
+                            <td>{{ c.used_spare_parts }}</td>
+                            <td>{{ c.recovery_date }}</td>
+                            <td>{{ c.downtime }}</td>
+                            <td>{{ c.service_company }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="10">Рекламации не найдены.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

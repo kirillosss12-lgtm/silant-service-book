@@ -1,0 +1,45 @@
+{% extends 'service_book/base.html' %}
+{% block title %}Рекламация по № {{ item.machine.machine_serial_number }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h2>Рекламация: {{ item.machine }}</h2>
+        <div>
+            {% if can_edit %}
+                <a href="{% url 'complaint_edit' item.pk %}" class="btn btn-blue">Редактировать</a>
+            {% endif %}
+            <a href="/?tab=complaints" class="btn btn-outline">← Назад к рекламациям</a>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-item">
+            <div class="detail-label">Узел отказа</div>
+            <div class="detail-value">{{ item.failure_node.name }}</div>
+            <div class="detail-desc">{{ item.failure_node.description|default:"Описание отсутствует" }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Способ восстановления</div>
+            <div class="detail-value">{{ item.recovery_method.name }}</div>
+            <div class="detail-desc">{{ item.recovery_method.description|default:"Описание отсутствует" }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Дата отказа и наработка</div>
+            <div class="detail-value">{{ item.failure_date }} — {{ item.operating_time }} м/час</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Дата восстановления и простой</div>
+            <div class="detail-value">{{ item.recovery_date }} (Простой: {{ item.downtime }} дн.)</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Описание отказа</div>
+            <div class="detail-desc">{{ item.failure_description }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Используемые запасные части</div>
+            <div class="detail-desc">{{ item.used_spare_parts|default:"Не указаны" }}</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

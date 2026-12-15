@@ -1,0 +1,16 @@
+{% extends 'service_book/base.html' %}
+{% block title %}{{ title }} — Мой Силант{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 720px; margin: 0 auto;">
+    <h2>{{ title }}</h2>
+    <form method="post" class="styled-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div style="display:flex; gap:12px; margin-top:16px;">
+            <button type="submit" class="btn">Сохранить</button>
+            <a href="javascript:history.back()" class="btn btn-outline">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
